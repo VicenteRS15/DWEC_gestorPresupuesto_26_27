@@ -233,3 +233,20 @@ export function BorrarEtiquetasHandle(){
         repintar()
     }
 }
+
+export function nuevoGastoWebFormulario(event) {
+    let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+    let formulario = plantillaFormulario.querySelector("form");
+
+    formulario.addEventListener("submit", nuevoGastoSubmit);
+
+    let cancelar = new CancelarHandle();
+    cancelar.formulario = formulario;
+    cancelar.boton = event.currentTarget;
+
+    formulario.querySelector("button.cancelar").addEventListener("click", cancelar);
+
+    event.currentTarget.disabled = true;
+
+    document.getElementById("controlesprincipales").append(plantillaFormulario);
+}
