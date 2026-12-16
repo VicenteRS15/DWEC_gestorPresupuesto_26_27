@@ -68,6 +68,10 @@ export function mostrarGastoWeb(idElemento, gasto) {
     btnEditarFormulario.classList.add("gasto-editar-formulario")
     btnEditarFormulario.type = "button"
 
+    let handlerEditarFormulario = new EditarHandleFormulario();
+    handlerEditarFormulario.gasto = gasto;
+    btnEditarFormulario.addEventListener("click", handlerEditarFormulario);
+
     divGasto.append(divDescripcion, divFecha, divValor, divEtiquetas, btnEditar, btnBorrar, btnEditarFormulario)
 
     contenedor.append(divGasto)
@@ -282,3 +286,49 @@ export function CancelarHandle() {
 
 let botonAnyadirGastoForm = document.getElementById("anyadirgasto-formulario");
 botonAnyadirGastoForm.addEventListener("click", nuevoGastoWebFormulario);
+
+
+export function EditarHandleFormulario() {
+    this.handleEvent = function(event) {
+        let plantilla = document.getElementById("formulario-template").content.cloneNode(true);
+        let formulario = plantilla.querySelector("form");
+
+        formulario.elements.descripcion.value = this.gasto.descripcion;
+        formulario.elements.valor.value = this.gasto.valor;
+        formulario.elements.fecha.value = new Date(this.gasto.fecha).toISOString().split("T")[0];
+        formulario.elements.etiquetas.value = this.gasto.etiquetas.join(",");
+
+        let editar = new EditarSubmitHandle();
+        editar.gasto = this.gasto;
+
+        formulario.addEventListener("submit", editar);
+
+        let cancelar = new CancelarHandle();
+        cancelar.formulario = formulario;
+        cancelar.boton = event.currentTarget;
+
+        formulario.querySelector("button.cancelar").addEventListener("click", cancelar);
+
+        event.currentTarget.disabled = true;
+        event.currentTarget.parentElement.append(plantilla);
+    }
+}
+
+export function EditarSubmitHandle() {
+    this.handleEvent = function(event) {
+        event.preventDefault();
+
+        let formulario = event.currentTarget;
+
+        this.gasto.actualizarDescripcion(formulario.elements.descripcion.value);
+        this.gasto.actualizarValor(Number(formulario.elements.valor.value));
+        this.gasto.actualizarFecha(formulario.elements.fecha.value);
+
+        let etiquetas = formulario.elements.etiquetas.value.split(",");
+
+        this.gasto.borrarEtiquetas(...this.gasto.etiquetas);
+        this.gasto.anyadirEtiquetas(...etiquetas);
+
+        repintar();
+    }
+}
