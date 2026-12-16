@@ -63,7 +63,12 @@ export function mostrarGastoWeb(idElemento, gasto) {
         divEtiquetas.append(spanEtiqueta)
     }
 
-    divGasto.append(divDescripcion, divFecha, divValor, divEtiquetas, btnEditar, btnBorrar)
+    let btnEditarFormulario = document.createElement("button")
+    btnEditarFormulario.textContent = "Editar (formulario)";
+    btnEditarFormulario.classList.add("gasto-editar-formulario")
+    btnEditarFormulario.type = "button"
+
+    divGasto.append(divDescripcion, divFecha, divValor, divEtiquetas, btnEditar, btnBorrar, btnEditarFormulario)
 
     contenedor.append(divGasto)
 }
@@ -250,3 +255,30 @@ export function nuevoGastoWebFormulario(event) {
 
     document.getElementById("controlesprincipales").append(plantillaFormulario);
 }
+
+export function nuevoGastoSubmit(event) {
+    event.preventDefault();
+
+    let formulario = event.currentTarget;
+    let descripcion = formulario.elements.descripcion.value;
+    let valor = Number(formulario.elements.valor.value);
+    let fecha = formulario.elements.fecha.value;
+    let etiquetas = formulario.elements.etiquetas.value.split(",");
+
+    gp.anyadirGasto(new gp.CrearGasto(descripcion, valor, fecha, ...etiquetas));
+
+    formulario.remove();
+    repintar();
+
+    document.getElementById("anyadirgasto-formulario").disabled = false;
+}
+
+export function CancelarHandle() {
+    this.handleEvent = function() {
+        this.formulario.remove();
+        this.boton.disabled = false;
+    }
+}
+
+let botonAnyadirGastoForm = document.getElementById("anyadirgasto-formulario");
+botonAnyadirGastoForm.addEventListener("click", nuevoGastoWebFormulario);
